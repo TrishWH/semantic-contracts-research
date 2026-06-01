@@ -1,0 +1,186 @@
+# Household Ontology — Semantic Contract Concept
+# concepts/family-context/household_ontology.yaml
+#
+# STATUS: Design concept / design hypothesis. Not a validated experiment.
+# See README.md in this folder for full framing and limitations.
+
+schema_version: "1.0"
+concept_id: family-context-v1
+context_type: household_ontology
+
+# ---------------------------------------------------------------------------
+# Household
+# ---------------------------------------------------------------------------
+household:
+  id: household-001
+  residence_type: single-family home
+  locale_type: suburban
+  timezone: "America/New_York"
+  primary_language: English
+  additional_languages:
+    - Spanish          # spoken by some members; affects content/language preferences
+
+# ---------------------------------------------------------------------------
+# Members
+# ---------------------------------------------------------------------------
+members:
+
+  - id: member-parent-1
+    role: parent
+    display_name: "Alex"
+    age_range: "35-45"
+    relationship_to_household: primary caregiver
+    communication_preferences:
+      verbosity: concise
+      tone: direct
+      format_preference: bullet points or numbered lists
+    responsibilities:
+      - household finances
+      - grocery planning
+      - medical appointments
+    accessibility_needs: []
+    topics_of_interest:
+      - personal finance
+      - nutrition and meal planning
+      - home maintenance
+
+  - id: member-parent-2
+    role: parent
+    display_name: "Jordan"
+    age_range: "35-45"
+    relationship_to_household: primary caregiver
+    communication_preferences:
+      verbosity: moderate
+      tone: conversational
+      format_preference: prose with occasional lists
+    responsibilities:
+      - school logistics
+      - after-school activities
+      - home organization
+    accessibility_needs: []
+    topics_of_interest:
+      - education and learning
+      - local events
+      - cooking
+
+  - id: member-child-1
+    role: child
+    display_name: "Sam"
+    age_range: "8-10"
+    grade_level: 4
+    relationship_to_household: dependent
+    communication_preferences:
+      verbosity: short
+      tone: friendly and encouraging
+      reading_level: grades_3_to_5
+    learning_profile:
+      strengths:
+        - visual learning
+        - creative projects
+      challenges:
+        - sustained reading tasks
+    topics_of_interest:
+      - animals
+      - drawing and art
+      - space exploration
+    restrictions:
+      content_filter: child_safe
+      screen_time_limit_minutes_per_day: 90
+
+  - id: member-child-2
+    role: child
+    display_name: "Riley"
+    age_range: "13-15"
+    grade_level: 9
+    relationship_to_household: dependent
+    communication_preferences:
+      verbosity: moderate
+      tone: peer-level, not condescending
+      reading_level: grades_9_to_11
+    learning_profile:
+      strengths:
+        - analytical reasoning
+        - writing
+      challenges:
+        - math anxiety (particularly algebra II+)
+    topics_of_interest:
+      - history and politics
+      - music (plays guitar)
+      - environmental issues
+    restrictions:
+      content_filter: teen_safe
+
+  - id: member-grandparent-1
+    role: grandparent
+    display_name: "Nana"
+    age_range: "70-80"
+    relationship_to_household: extended family / part-time resident
+    communication_preferences:
+      verbosity: patient and thorough
+      tone: warm and respectful
+      format_preference: clear prose, avoid heavy jargon
+    accessibility_needs:
+      - larger font size preferred in UI
+      - avoid dense technical instructions
+    topics_of_interest:
+      - family updates
+      - health and wellness
+      - gardening
+
+# ---------------------------------------------------------------------------
+# Shared Context
+# ---------------------------------------------------------------------------
+shared_context:
+
+  dietary_restrictions:
+    - member: member-child-1
+      restriction: tree nut allergy
+      severity: anaphylactic
+      note: "All meal suggestions must exclude tree nuts."
+    - member: member-parent-2
+      restriction: vegetarian
+      severity: preference
+
+  routines:
+    - name: weekday_morning
+      applies_to: [member-parent-1, member-parent-2, member-child-1, member-child-2]
+      time_window: "06:30–08:30"
+      context_note: "High-urgency window; prefer brief, actionable responses."
+    - name: school_pickup
+      applies_to: [member-parent-2, member-child-1, member-child-2]
+      time_window: "15:00–16:30"
+      weekdays: [Monday, Tuesday, Wednesday, Thursday, Friday]
+    - name: family_dinner
+      applies_to: all
+      time_window: "18:00–19:00"
+      context_note: "Shared context window; relevant for meal planning queries."
+
+  shared_goals:
+    - reduce_food_waste
+    - support_riley_with_algebra
+    - maintain_spanish_language_exposure_for_children
+
+  home_systems:
+    - type: smart_thermostat
+      brand: Nest
+      integration_notes: "Controllable via API; relevant for energy queries."
+    - type: meal_planning_app
+      brand: generic
+      integration_notes: "Weekly meal plans can be referenced for grocery lists."
+
+# ---------------------------------------------------------------------------
+# Contract Metadata
+# ---------------------------------------------------------------------------
+contract_metadata:
+  purpose: >
+    Demonstrate how a structured household ontology can serve as a reusable
+    semantic contract, enabling an AI assistant to produce contextually
+    appropriate responses for different household members without requiring
+    per-query context re-establishment.
+  validation_status: concept_only
+  experiment_required: true
+  notes: >
+    This is a design artifact. The ontology schema and member profiles are
+    illustrative. No model evaluation has been conducted using this file.
+    See concepts/family-context/README.md for full framing, requirements
+    for validation, and ethical considerations.
