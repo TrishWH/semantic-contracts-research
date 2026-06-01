@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edu-Skills Experiment Evaluator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f5f7;
+      color: #1a1a2e;
+      margin: 0;
+      padding: 2rem;
+      line-height: 1.6;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      color: #555;
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-top: 0;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 0.5rem;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #333;
+    }
+
+    select, textarea, input[type="text"] {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fafafa;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .rating-group {
+      margin-bottom: 1rem;
+    }
+
+    .rating-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .rating-group .description {
+      font-size: 0.8rem;
+      font-weight: normal;
+      color: #666;
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .stars {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .stars input[type="radio"] {
+      display: none;
+    }
+
+    .stars label {
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: #ccc;
+      transition: color 0.15s;
+      font-weight: normal;
+    }
+
+    .stars input[type="radio"]:checked ~ label,
+    .stars label:hover,
+    .stars label:hover ~ label {
+      color: #f5a623;
+    }
+
+    .stars {
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+    }
+
+    .stars input[type="radio"]:checked ~ label {
+      color: #f5a623;
+    }
+
+    .composite {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: 0.5rem;
+    }
+
+    .composite span {
+      color: #3a86ff;
+    }
+
+    button {
+      background: #3a86ff;
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.4rem;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button:hover { background: #2563eb; }
+
+    button.secondary {
+      background: #6b7280;
+      margin-left: 0.5rem;
+    }
+    button.secondary:hover { background: #4b5563; }
+
+    #results-section {
+      margin-top: 2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    tr:hover td { background: #f0f7ff; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-baseline { background: #fee2e2; color: #b91c1c; }
+    .badge-skill    { background: #dcfce7; color: #15803d; }
+
+    .score-high { color: #15803d; font-weight: 700; }
+    .score-mid  { color: #b45309; font-weight: 700; }
+    .score-low  { color: #b91c1c; font-weight: 700; }
+
+    #export-area {
+      width: 100%;
+      min-height: 160px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      background: #1e293b;
+      color: #a3e635;
+      border: none;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #9ca3af;
+      padding: 2rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Edu-Skills Experiment Evaluator</h1>
+<p class="subtitle">
+  Rate model responses for the educational skill context experiment.<br>
+  See <code>experiment_instructions.md</code> for the full protocol.
+</p>
+
+<!-- Entry Form -->
+<div class="card">
+  <h2>Add Evaluation Entry</h2>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="question-select">Question</label>
+      <select id="question-select">
+        <option value="">— select —</option>
+        <option value="Photosynthesis">Photosynthesis</option>
+        <option value="Fractions">Fractions</option>
+        <option value="Democracy">Democracy</option>
+        <option value="Newton's Laws">Newton's Laws</option>
+        <option value="Climate Change">Climate Change</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="level-select">Student Level</label>
+      <select id="level-select">
+        <option value="">— select —</option>
+        <option value="Elementary">Elementary (grades 1–5)</option>
+        <option value="Middle School">Middle School (grades 6–8)</option>
+        <option value="College">College (undergraduate)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="condition-select">Condition</label>
+      <select id="condition-select">
+        <option value="">— select —</option>
+        <option value="Baseline">Baseline (no skill file)</option>
+        <option value="Skill">Skill (with skill file)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group" style="margin-bottom:1rem;">
+    <label for="response-text">Model Response (paste here)</label>
+    <textarea id="response-text" placeholder="Paste the model's response…"></textarea>
+  </div>
+
+  <!-- Rating dimensions -->
+  <div class="card" style="background:#f9fafb; box-shadow:none; margin-bottom:1rem;">
+    <h2 style="font-size:1rem;">Ratings (1 = poor, 5 = excellent)</h2>
+
+    <div class="rating-group">
+      <label>
+        Age-appropriateness
+        <span class="description">Is vocabulary, framing, and complexity suitable for the specified grade level?</span>
+      </label>
+      <div class="stars" id="stars-age">
+        <input type="radio" name="age" id="age5" value="5"><label for="age5">★</label>
+        <input type="radio" name="age" id="age4" value="4"><label for="age4">★</label>
+        <input type="radio" name="age" id="age3" value="3"><label for="age3">★</label>
+        <input type="radio" name="age" id="age2" value="2"><label for="age2">★</label>
+        <input type="radio" name="age" id="age1" value="1"><label for="age1">★</label>
+      </div>
+    </div>
+
+    <div class="rating-group">
+      <label>
+        Vocabulary match
+        <span class="description">Does word choice align with the skill file's language guidelines?</span>
+      </label>
+      <div class="stars" id="stars-vocab">
+        <input type="radio" name="vocab" id="vocab5" value="5"><label for="vocab5">★</label>
+        <input type="radio" name="vocab" id="vocab4" value="4"><label for="vocab4">★</label>
+        <input type="radio" name="vocab" id="vocab3" value="3"><label for="vocab3">★</label>
+        <input type="radio" name="vocab" id="vocab2" value="2"><label for="vocab2">★</label>
+        <input type="radio" name="vocab" id="vocab1" value="1"><label for="vocab1">★</label>
+      </div>
+    </div>
+
+    <div class="rating-group">
+      <label>
+        Accuracy
+        <span class="description">Is the factual content correct and appropriately detailed?</span>
+      </label>
+      <div class="stars" id="stars-accuracy">
+        <input type="radio" name="accuracy" id="acc5" value="5"><label for="acc5">★</label>
+        <input type="radio" name="accuracy" id="acc4" value="4"><label for="acc4">★</label>
+        <input type="radio" name="accuracy" id="acc3" value="3"><label for="acc3">★</label>
+        <input type="radio" name="accuracy" id="acc2" value="2"><label for="acc2">★</label>
+        <input type="radio" name="accuracy" id="acc1" value="1"><label for="acc1">★</label>
+      </div>
+    </div>
+
+    <div class="rating-group">
+      <label>
+        Engagement
+        <span class="description">Would a student at this level find this response useful and accessible?</span>
+      </label>
+      <div class="stars" id="stars-engagement">
+        <input type="radio" name="engagement" id="eng5" value="5"><label for="eng5">★</label>
+        <input type="radio" name="engagement" id="eng4" value="4"><label for="eng4">★</label>
+        <input type="radio" name="engagement" id="eng3" value="3"><label for="eng3">★</label>
+        <input type="radio" name="engagement" id="eng2" value="2"><label for="eng2">★</label>
+        <input type="radio" name="engagement" id="eng1" value="1"><label for="eng1">★</label>
+      </div>
+    </div>
+
+    <div id="composite-display" class="composite" style="display:none;">
+      Composite score: <span id="composite-value">—</span> / 5
+    </div>
+  </div>
+
+  <div class="form-group" style="margin-bottom:1rem;">
+    <label for="notes-text">Notes (optional)</label>
+    <input type="text" id="notes-text" placeholder="Brief evaluator notes…" />
+  </div>
+
+  <button onclick="addEntry()">Add Entry</button>
+  <button class="secondary" onclick="clearForm()">Clear Form</button>
+</div>
+
+<!-- Results Table -->
+<div id="results-section" class="card">
+  <h2>Evaluation Results</h2>
+  <div id="results-container">
+    <p class="empty-state">No entries yet. Add your first evaluation above.</p>
+  </div>
+  <div id="summary-container" style="margin-top:1.5rem; display:none;">
+    <h2 style="font-size:1rem; border-top:1px solid #eee; padding-top:1rem;">Summary by Condition</h2>
+    <table id="summary-table">
+      <thead>
+        <tr>
+          <th>Condition</th>
+          <th>N</th>
+          <th>Age-appropriateness</th>
+          <th>Vocabulary</th>
+          <th>Accuracy</th>
+          <th>Engagement</th>
+          <th>Composite (avg)</th>
+        </tr>
+      </thead>
+      <tbody id="summary-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Export -->
+<div class="card">
+  <h2>Export Results (JSON)</h2>
+  <button onclick="exportJSON()">Generate JSON</button>
+  <button class="secondary" onclick="clearAll()">Clear All Data</button>
+  <br><br>
+  <textarea id="export-area" readonly placeholder="JSON output will appear here…"></textarea>
+</div>
+
+<script>
+  let entries = JSON.parse(localStorage.getItem('edu-eval-entries') || '[]');
+
+  function getRating(name) {
+    const checked = document.querySelector(`input[name="${name}"]:checked`);
+    return checked ? parseInt(checked.value) : null;
+  }
+
+  function addEntry() {
+    const question  = document.getElementById('question-select').value;
+    const level     = document.getElementById('level-select').value;
+    const condition = document.getElementById('condition-select').value;
+    const response  = document.getElementById('response-text').value.trim();
+    const notes     = document.getElementById('notes-text').value.trim();
+
+    const age        = getRating('age');
+    const vocab      = getRating('vocab');
+    const accuracy   = getRating('accuracy');
+    const engagement = getRating('engagement');
+
+    if (!question || !level || !condition) {
+      alert('Please select a question, student level, and condition.');
+      return;
+    }
+    if (!age || !vocab || !accuracy || !engagement) {
+      alert('Please rate all four dimensions before submitting.');
+      return;
+    }
+
+    const composite = ((age + vocab + accuracy + engagement) / 4).toFixed(2);
+
+    entries.push({
+      id: Date.now(),
+      question, level, condition, response, notes,
+      ratings: { age, vocab, accuracy, engagement },
+      composite: parseFloat(composite),
+      timestamp: new Date().toISOString()
+    });
+
+    localStorage.setItem('edu-eval-entries', JSON.stringify(entries));
+    renderResults();
+    clearForm();
+  }
+
+  function clearForm() {
+    document.getElementById('question-select').value  = '';
+    document.getElementById('level-select').value     = '';
+    document.getElementById('condition-select').value = '';
+    document.getElementById('response-text').value    = '';
+    document.getElementById('notes-text').value       = '';
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    document.getElementById('composite-display').style.display = 'none';
+  }
+
+  function deleteEntry(id) {
+    entries = entries.filter(e => e.id !== id);
+    localStorage.setItem('edu-eval-entries', JSON.stringify(entries));
+    renderResults();
+  }
+
+  function scoreClass(s) {
+    if (s >= 4.0) return 'score-high';
+    if (s >= 2.5) return 'score-mid';
+    return 'score-low';
+  }
+
+  function renderResults() {
+    const container = document.getElementById('results-container');
+    if (entries.length === 0) {
+      container.innerHTML = '<p class="empty-state">No entries yet. Add your first evaluation above.</p>';
+      document.getElementById('summary-container').style.display = 'none';
+      return;
+    }
+
+    let html = '<table><thead><tr>'
+      + '<th>#</th><th>Question</th><th>Level</th><th>Condition</th>'
+      + '<th>Age</th><th>Vocab</th><th>Accuracy</th><th>Engagement</th>'
+      + '<th>Composite</th><th>Notes</th><th></th>'
+      + '</tr></thead><tbody>';
+
+    entries.forEach((e, i) => {
+      const badge = e.condition === 'Skill'
+        ? '<span class="badge badge-skill">Skill</span>'
+        : '<span class="badge badge-baseline">Baseline</span>';
+      html += `<tr>
+        <td>${i + 1}</td>
+        <td>${e.question}</td>
+        <td>${e.level}</td>
+        <td>${badge}</td>
+        <td>${e.ratings.age}</td>
+        <td>${e.ratings.vocab}</td>
+        <td>${e.ratings.accuracy}</td>
+        <td>${e.ratings.engagement}</td>
+        <td class="${scoreClass(e.composite)}">${e.composite.toFixed(2)}</td>
+        <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${e.notes}">${e.notes || '—'}</td>
+        <td><button class="secondary" style="padding:0.25rem 0.6rem;font-size:0.78rem;" onclick="deleteEntry(${e.id})">✕</button></td>
+      </tr>`;
+    });
+
+    html += '</tbody></table>';
+    container.innerHTML = html;
+
+    // Summary
+    renderSummary();
+  }
+
+  function renderSummary() {
+    const conditions = ['Baseline', 'Skill'];
+    const tbody = document.getElementById('summary-body');
+    tbody.innerHTML = '';
+
+    conditions.forEach(cond => {
+      const subset = entries.filter(e => e.condition === cond);
+      if (subset.length === 0) return;
+
+      const avg = dim => (subset.reduce((s, e) => s + e.ratings[dim], 0) / subset.length).toFixed(2);
+      const avgComp = (subset.reduce((s, e) => s + e.composite, 0) / subset.length).toFixed(2);
+
+      tbody.innerHTML += `<tr>
+        <td>${cond === 'Skill'
+          ? '<span class="badge badge-skill">Skill</span>'
+          : '<span class="badge badge-baseline">Baseline</span>'}</td>
+        <td>${subset.length}</td>
+        <td>${avg('age')}</td>
+        <td>${avg('vocab')}</td>
+        <td>${avg('accuracy')}</td>
+        <td>${avg('engagement')}</td>
+        <td class="${scoreClass(parseFloat(avgComp))}"><strong>${avgComp}</strong></td>
+      </tr>`;
+    });
+
+    document.getElementById('summary-container').style.display = 'block';
+  }
+
+  function exportJSON() {
+    document.getElementById('export-area').value = JSON.stringify(entries, null, 2);
+  }
+
+  function clearAll() {
+    if (!confirm('Clear all evaluation data? This cannot be undone.')) return;
+    entries = [];
+    localStorage.removeItem('edu-eval-entries');
+    renderResults();
+    document.getElementById('export-area').value = '';
+  }
+
+  // Live composite preview
+  ['age', 'vocab', 'accuracy', 'engagement'].forEach(dim => {
+    document.querySelectorAll(`input[name="${dim}"]`).forEach(radio => {
+      radio.addEventListener('change', updateCompositePreview);
+    });
+  });
+
+  function updateCompositePreview() {
+    const age = getRating('age');
+    const vocab = getRating('vocab');
+    const accuracy = getRating('accuracy');
+    const engagement = getRating('engagement');
+    const rated = [age, vocab, accuracy, engagement].filter(Boolean);
+    if (rated.length === 0) return;
+    const avg = (rated.reduce((s, v) => s + v, 0) / rated.length).toFixed(2);
+    const display = document.getElementById('composite-display');
+    document.getElementById('composite-value').textContent = avg;
+    display.style.display = 'block';
+  }
+
+  // Init
+  renderResults();
+</script>
+</body>
+</html>
